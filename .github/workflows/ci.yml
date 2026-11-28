@@ -29,13 +29,13 @@ jobs:
                   GITHUB_PAGES: "true"
               # Vite reads GITHUB_PAGES to set base: '/ki-mythen/' — see vite.config.js
 
-            # Upload dist/ so the deploy job can reuse it without rebuilding
-            - uses: actions/upload-artifact@v7
+            # Upload dist/ as the Pages artifact here, in the job that built it.
+            # Uploading it in the deploy job right before deploy-pages raced the
+            # artifact listing ("No artifacts named github-pages were found").
+            - uses: actions/upload-pages-artifact@v5
               if: github.ref == 'refs/heads/master'
               with:
-                  name: dist
                   path: dist/
-                  retention-days: 1
 
     # ── Deploy to GitHub Pages (main branch only) ─────────────────
     deploy:
@@ -60,16 +60,7 @@ jobs:
             url: ${{ steps.deploy.outputs.page_url }}
 
         steps:
-            - uses: actions/download-artifact@v8
-              with:
-                  name: dist
-                  path: dist/
-
             - uses: actions/configure-pages@v6
-
-            - uses: actions/upload-pages-artifact@v5
-              with:
-                  path: dist/
 
             - name: Deploy
               id: deploy
