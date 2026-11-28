@@ -44,6 +44,12 @@ jobs:
         if: github.ref == 'refs/heads/master'
         runs-on: ubuntu-latest
 
+        # Queue Pages deploys instead of overlapping them — two merges in quick
+        # succession otherwise fail with "in progress deployment" (400).
+        concurrency:
+            group: pages
+            cancel-in-progress: false
+
         permissions:
             contents: read
             pages: write
